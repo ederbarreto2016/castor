@@ -81,6 +81,7 @@ Este guia vai te ajudar a fazer o deploy da sua aplicação de controle de gasto
    - **Branch**: `main` (ou `master`)
    - **Root Directory**: Deixe vazio (ou `/` se pedir)
    - **Environment**: `Python 3`
+   - **Python Version**: `3.11` (IMPORTANTE: Selecione Python 3.11, não 3.13)
    - **Build Command**: `pip install -r requirements.txt`
    - **Start Command**: `gunicorn app:app`
    - **Plan**: **Free**
@@ -140,6 +141,15 @@ Este guia vai te ajudar a fazer o deploy da sua aplicação de controle de gasto
 A partir de agora, sempre que você fizer `git push` no GitHub, o Render fará deploy automaticamente!
 
 ## 🐛 Solução de Problemas
+
+### Erro: "undefined symbol: _PyInterpreterState_Get" ou erro com psycopg2
+- **Causa**: Render está usando Python 3.13 que não é totalmente compatível com psycopg2-binary
+- **Solução**: 
+  1. No dashboard do Render, vá em "Settings" do seu Web Service
+  2. Procure por "Python Version" ou "Environment Variables"
+  3. Adicione uma variável de ambiente: `PYTHON_VERSION=3.11`
+  4. Ou na criação do serviço, certifique-se de selecionar Python 3.11 (não 3.13)
+  5. Faça um novo deploy
 
 ### Erro: "Module not found"
 - Verifique se todas as dependências estão no `requirements.txt`
