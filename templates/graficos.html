@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Gráficos - Controle de Gastos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Gráficos e Estatísticas</h1>
+</div>
+
+<div class="charts-container">
+    <div class="chart-card">
+        <h2>Gastos por Categoria (Mês Atual)</h2>
+        <canvas id="categoriaChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h2>Evolução Mensal (Últimos 6 Meses)</h2>
+        <canvas id="evolucaoChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+fetch('/api/estatisticas')
+    .then(res => res.json())
+    .then(data => {
+        // Gráfico de Pizza - Gastos por Categoria
+        const ctx1 = document.getElementById('categoriaChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'pie',
+            data: {
+                labels: data.gastos_por_categoria.categorias,
+                datasets: [{
+                    data: data.gastos_por_categoria.valores,
+                    backgroundColor: [
+                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                        '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Gráfico de Linha - Evolução Mensal
+        const ctx2 = document.getElementById('evolucaoChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'line',
+            data: {
+                labels: data.evolucao_mensal.meses,
+                datasets: [{
+                    label: 'Gastos',
+                    data: data.evolucao_mensal.gastos,
+                    borderColor: '#FF6384',
+                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                    tension: 0.4
+                }, {
+                    label: 'Rendas',
+                    data: data.evolucao_mensal.rendas,
+                    borderColor: '#36A2EB',
+                    backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Controle de Gastos{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Dashboard</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card stat-renda">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+                <h3>Rendas do Mês</h3>
+                <p class="stat-value">R$ {{ "%.2f"|format(total_rendas) }}</p>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-gasto">
+            <div class="stat-icon">💸</div>
+            <div class="stat-content">
+                <h3>Gastos do Mês</h3>
+                <p class="stat-value">R$ {{ "%.2f"|format(total_gastos) }}</p>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-saldo {{ 'saldo-positivo' if saldo >= 0 else 'saldo-negativo' }}">
+            <div class="stat-icon">{{ '✅' if saldo >= 0 else '⚠️' }}</div>
+            <div class="stat-content">
+                <h3>Saldo</h3>
+                <p class="stat-value">R$ {{ "%.2f"|format(saldo) }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Últimos Gastos</h2>
+        {% if ultimos_gastos %}
+        <div class="list-container">
+            {% for gasto in ultimos_gastos %}
+            <div class="list-item">
+                <div class="list-item-content">
+                    <h4>{{ gasto.descricao }}</h4>
+                    <p class="list-item-meta">
+                        <span class="badge badge-{{ gasto.categoria|lower|replace(' ', '-') }}">{{ gasto.categoria }}</span>
+                        <span>{{ gasto.data.strftime('%d/%m/%Y') }}</span>
+                    </p>
+                </div>
+                <div class="list-item-value">R$ {{ "%.2f"|format(gasto.valor) }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-state">Nenhum gasto registrado ainda.</p>
+        {% endif %}
+    </div>
+
+    <div class="quick-actions">
+        <a href="{{ url_for('rendas') }}" class="btn btn-primary">➕ Adicionar Renda</a>
+        <a href="{{ url_for('gastos') }}" class="btn btn-secondary">➕ Adicionar Gasto</a>
+    </div>
+</div>
+{% endblock %}
+

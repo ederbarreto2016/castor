@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Rendas - Controle de Gastos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Rendas</h1>
+    <button class="btn btn-primary" onclick="openRendaModal()">➕ Adicionar Renda</button>
+</div>
+
+<div class="list-container">
+    {% if rendas %}
+        {% for renda in rendas %}
+        <div class="list-item">
+            <div class="list-item-content">
+                <h4>{{ renda.descricao }}</h4>
+                <p class="list-item-meta">{{ renda.data.strftime('%d/%m/%Y') }}</p>
+            </div>
+            <div class="list-item-actions">
+                <span class="list-item-value">R$ {{ "%.2f"|format(renda.valor) }}</span>
+                <button class="btn-icon" onclick="deleteRenda({{ renda.id }})" title="Excluir">🗑️</button>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty-state">Nenhuma renda cadastrada ainda.</p>
+    {% endif %}
+</div>
+
+<!-- Modal Adicionar Renda -->
+<div id="rendaModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Adicionar Renda</h2>
+            <button class="modal-close" onclick="closeModal('rendaModal')">&times;</button>
+        </div>
+        <form id="rendaForm" onsubmit="addRenda(event)">
+            <div class="form-group">
+                <label for="renda_descricao">Descrição</label>
+                <input type="text" id="renda_descricao" name="descricao" required>
+            </div>
+            <div class="form-group">
+                <label for="renda_valor">Valor (R$)</label>
+                <input type="number" id="renda_valor" name="valor" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="renda_data">Data</label>
+                <input type="date" id="renda_data" name="data" required>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('rendaModal')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Adicionar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Definir data atual quando modal abrir
+function openRendaModal() {
+    openModal('rendaModal');
+    const dataInput = document.getElementById('renda_data');
+    if (dataInput) {
+        const hoje = new Date().toISOString().split('T')[0];
+        dataInput.value = hoje;
+    }
+}
+
+function addRenda(event) {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    const data = {
+        descricao: formData.get('descricao'),
+        valor: formData.get('valor'),
+        data: formData.get('data')
+    };
+    
+    fetch('/api/rendas', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+
+function deleteRenda(id) {
+    if (confirm('Tem certeza que deseja excluir esta renda?')) {
+        fetch(`/api/rendas/${id}`, {
+            method: 'DELETE'
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+{% endblock %}
+
